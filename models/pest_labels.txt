@@ -1,0 +1,10 @@
+rice_planthopper
+rice_leaf_roller
+rice_stem_borer
+rice_blast
+sheath_blight
+bacterial_blight
+rice_smut
+aphid
+spider_mite
+diamondback_moth

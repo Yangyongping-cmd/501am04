@@ -1,0 +1,121 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: edge-computing-pest-monitor
+  main:
+    banner-mode: console
+
+  datasource:
+    url: jdbc:h2:file:./data/pestmonitor;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      database: 0
+      timeout: 10000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+edge:
+  node:
+    id: EDGE-001
+    name: 田间边缘计算节点-一号田块
+    location:
+      latitude: 39.9042
+      longitude: 116.4074
+  monitoring:
+    interval:
+      image-capture: 30000      # 图像采集间隔(ms) - 30秒
+      sensor-read: 10000        # 传感器读取间隔(ms) - 10秒
+      ai-inference: 60000       # AI推理间隔(ms) - 60秒
+  camera:
+    device-id: 0
+    width: 1280
+    height: 720
+    fps: 15
+    save-images: true
+    image-storage-path: ./data/images/
+
+ai:
+  pest-detection:
+    model-path: ./models/pest_detection_model.tflite
+    label-path: ./models/pest_labels.txt
+    confidence-threshold: 0.7
+    top-k: 5
+    enable-gpu: false
+    num-threads: 4
+
+alert:
+  push:
+    enable-sms: true
+    enable-app-push: true
+    enable-webhook: true
+    sms:
+      provider: aliyun
+      access-key: ${SMS_ACCESS_KEY:your_access_key}
+      secret-key: ${SMS_SECRET_KEY:your_secret_key}
+      sign-name: 智慧农业监测系统
+      template-code: SMS_123456789
+    app-push:
+      provider: jpush
+      app-key: ${JPUSH_APP_KEY:your_app_key}
+      master-secret: ${JPUSH_MASTER_SECRET:your_master_secret}
+    webhook:
+      url: http://localhost:9090/webhook/alert
+      timeout: 5000
+
+device:
+  control:
+    mqtt:
+      broker: tcp://localhost:1883
+      client-id: edge_controller_001
+      username: admin
+      password: admin
+      connection-timeout: 30
+      keep-alive-interval: 60
+      automatic-reconnect: true
+    irrigation:
+      topic: /device/irrigation/control
+      default-duration: 300    # 默认灌溉时长(秒)
+      flow-rate: 10.0          # 流量(L/min)
+    sprayer:
+      topic: /device/sprayer/control
+      default-duration: 60     # 默认喷洒时长(秒)
+      dosage: 2.5              # 药剂用量(L)
+
+logging:
+  level:
+    root: INFO
+    com.smartagriculture: DEBUG
+    org.springframework: WARN
+    org.hibernate: ERROR
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ./logs/edge-monitor.log
+    max-size: 100MB
+    max-history: 30
