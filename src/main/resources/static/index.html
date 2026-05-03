@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧农业病虫害实时监测与预警系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e6e6e6;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 30px;
+            border-bottom: 2px solid #00d9ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #00d9ff;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header .status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            border-color: rgba(0, 217, 255, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+        
+        .stat-card .title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #00d9ff;
+        }
+        
+        .stat-card .trend {
+            font-size: 12px;
+            margin-top: 8px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .trend.up {
+            background: rgba(255, 88, 88, 0.2);
+            color: #ff5858;
+        }
+        
+        .trend.down {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+        
+        .trend.normal {
+            background: rgba(0, 217, 255, 0.2);
+            color: #00d9ff;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+        }
+        
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #00d9ff;
+        }
+        
+        .panel-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff5858, #cc3333);
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 88, 88, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #1a1a2e;
+        }
+        
+        .btn-success:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+        }
+        
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        
+        .sensor-item {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .sensor-name {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .sensor-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .sensor-unit {
+            font-size: 12px;
+            color: #00d9ff;
+        }
+        
+        .alert-list, .detection-list, .device-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .alert-item, .detection-item, .device-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .alert-item:hover, .detection-item:hover, .device-item:hover {
+            border-color: rgba(0, 217, 255, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        
+        .alert-item.critical {
+            border-left: 4px solid #ff0000;
+            background: rgba(255, 0, 0, 0.05);
+        }
+        
+        .alert-item.high {
+            border-left: 4px solid #ff6600;
+            background: rgba(255, 102, 0, 0.05);
+        }
+        
+        .alert-item.medium {
+            border-left: 4px solid #ffcc00;
+            background: rgba(255, 204, 0, 0.05);
+        }
+        
+        .alert-item.low {
+            border-left: 4px solid #00ff88;
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .alert-time {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .alert-message {
+            font-size: 13px;
+            color: #aaa;
+            line-height: 1.5;
+        }
+        
+        .severity-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .severity-critical {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff6666;
+        }
+        
+        .severity-high {
+            background: rgba(255, 102, 0, 0.3);
+            color: #ff9966;
+        }
+        
+        .severity-medium {
+            background: rgba(255, 204, 0, 0.3);
+            color: #ffdd66;
+        }
+        
+        .severity-low {
+            background: rgba(0, 255, 136, 0.3);
+            color: #66ffaa;
+        }
+        
+        .device-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .status-running {
+            background: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+        
+        .status-completed {
+            background: rgba(0, 217, 255, 0.3);
+            color: #00d9ff;
+        }
+        
+        .status-pending {
+            background: rgba(255, 204, 0, 0.3);
+            color: #ffcc00;
+        }
+        
+        .status-failed {
+            background: rgba(255, 88, 88, 0.3);
+            color: #ff5858;
+        }
+        
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-group {
+            flex: 1;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .control-group h4 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .control-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .control-input input {
+            padding: 8px 12px;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            width: 80px;
+        }
+        
+        .control-input label {
+            font-size: 13px;
+            color: #888;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            opacity: 0.3;
+            margin-bottom: 10px;
+        }
+        
+        .real-time-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 217, 255, 0.9);
+            color: #1a1a2e;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1000;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(255, 0, 0, 0.9);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.5s ease;
+            max-width: 400px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .notification.warning {
+            background: rgba(255, 102, 0, 0.9);
+        }
+        
+        .notification.info {
+            background: rgba(0, 217, 255, 0.9);
+            color: #1a1a2e;
+        }
+        
+        .notification.success {
+            background: rgba(0, 255, 136, 0.9);
+            color: #1a1a2e;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🌿 基于边缘计算的智慧农业病虫害实时监测与预警系统</h1>
+        <div class="status">
+            <div class="status-item">
+                <div class="status-dot"></div>
+                <span>系统运行中</span>
+            </div>
+            <div class="status-item" id="ws-status">
+                <div class="status-dot" style="background: #ff5858;"></div>
+                <span>WebSocket 未连接</span>
+            </div>
+            <div class="status-item">
+                <span id="current-time">--:--:--</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="title">今日图像采集</div>
+                <div class="value" id="stat-images">0</div>
+                <div class="trend normal">正常采集</div>
+            </div>
+            <div class="stat-card">
+                <div class="title">病虫害检测</div>
+                <div class="value" id="stat-detections">0</div>
+                <div class="trend up" id="trend-detections">较昨日 +0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="title">预警推送</div>
+                <div class="value" id="stat-alerts">0</div>
+                <div class="trend normal">待处理: 0</div>
+            </div>
+            <div class="stat-card">
+                <div class="title">设备控制</div>
+                <div class="value" id="stat-devices">0</div>
+                <div class="trend normal">运行中: 0</div>
+            </div>
+        </div>
+        
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">📊 环境传感器数据</span>
+                    <button class="btn btn-primary" onclick="refreshSensors()">刷新</button>
+                </div>
+                <div class="sensor-grid" id="sensor-grid">
+                </div>
+                
+                <div class="control-panel">
+                    <div class="control-group">
+                        <h4>💧 灌溉控制</h4>
+                        <div class="control-input">
+                            <label>时长(秒):</label>
+                            <input type="number" id="irrigation-duration" value="300" min="10">
+                        </div>
+                        <button class="btn btn-primary" onclick="startIrrigation()">启动灌溉</button>
+                    </div>
+                    <div class="control-group">
+                        <h4>🧪 喷药控制</h4>
+                        <div class="control-input">
+                            <label>时长(秒):</label>
+                            <input type="number" id="sprayer-duration" value="60" min="10">
+                        </div>
+                        <div class="control-input">
+                            <label>剂量(L):</label>
+                            <input type="number" id="sprayer-dosage" value="2.5" min="0.1" step="0.1">
+                        </div>
+                        <button class="btn btn-danger" onclick="startSprayer()">启动喷药</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">🚨 实时预警</span>
+                    <button class="btn btn-primary" onclick="refreshAlerts()">刷新</button>
+                </div>
+                <div class="alert-list" id="alert-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        <p>暂无预警信息</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-grid" style="margin-top: 20px;">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">🔍 病虫害检测记录</span>
+                    <button class="btn btn-primary" onclick="runDetection()">立即检测</button>
+                </div>
+                <div class="detection-list" id="detection-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                        </svg>
+                        <p>暂无检测记录</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">⚙️ 设备控制记录</span>
+                    <button class="btn btn-primary" onclick="refreshDevices()">刷新</button>
+                </div>
+                <div class="device-list" id="device-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                        </svg>
+                        <p>暂无设备控制记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        基于边缘计算的智慧农业病虫害实时监测与预警系统 | 版本 1.0.0 | © 2024 Smart Agriculture
+    </div>
+    
+    <div class="real-time-indicator" id="rt-indicator" style="display: none;">
+        🔴 实时监控中
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let ws = null;
+        let alerts = [];
+        let detections = [];
+        let devices = [];
+        
+        const sensorNames = {
+            'TEMPERATURE': '温度',
+            'HUMIDITY': '湿度',
+            'SOIL_MOISTURE': '土壤湿度',
+            'LIGHT_INTENSITY': '光照强度',
+            'CO2_LEVEL': 'CO2浓度',
+            'PH_VALUE': 'PH值',
+            'WIND_SPEED': '风速',
+            'RAINFALL': '降雨量'
+        };
+        
+        const sensorUnits = {
+            'TEMPERATURE': '°C',
+            'HUMIDITY': '%',
+            'SOIL_MOISTURE': '%',
+            'LIGHT_INTENSITY': 'lux',
+            'CO2_LEVEL': 'ppm',
+            'PH_VALUE': 'pH',
+            'WIND_SPEED': 'm/s',
+            'RAINFALL': 'mm'
+        };
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = 
+                now.toLocaleTimeString('zh-CN', { hour12: false });
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        async function fetchData(url) {
+            try {
+                const response = await fetch(API_BASE + url);
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.error('API请求失败:', e);
+            }
+            return null;
+        }
+        
+        async function postData(url, data) {
+            try {
+                const response = await fetch(API_BASE + url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: data ? JSON.stringify(data) : undefined
+                });
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.error('API请求失败:', e);
+            }
+            return null;
+        }
+        
+        async function loadDashboard() {
+            const status = await fetchData('/api/dashboard/status');
+            if (status) {
+                if (status.todayStatistics) {
+                    document.getElementById('stat-images').textContent = status.todayStatistics.imagesCaptured || 0;
+                    document.getElementById('stat-detections').textContent = status.todayStatistics.pestDetections || 0;
+                    document.getElementById('stat-alerts').textContent = status.todayStatistics.alertsSent || 0;
+                    document.getElementById('stat-devices').textContent = status.todayStatistics.deviceControls || 0;
+                }
+            }
+        }
+        
+        async function refreshSensors() {
+            const data = await fetchData('/api/sensors/latest?count=20');
+            if (data && data.length > 0) {
+                const latestData = {};
+                data.forEach(item => {
+                    if (!latestData[item.sensorType] || 
+                        new Date(item.timestamp) > new Date(latestData[item.sensorType].timestamp)) {
+                        latestData[item.sensorType] = item;
+                    }
+                });
+                
+                const grid = document.getElementById('sensor-grid');
+                grid.innerHTML = '';
+                
+                Object.keys(sensorNames).forEach(type => {
+                    const item = latestData[type];
+                    const div = document.createElement('div');
+                    div.className = 'sensor-item';
+                    div.innerHTML = `
+                        <div class="sensor-name">${sensorNames[type]}</div>
+                        <div class="sensor-value">${item ? item.value.toFixed(1) : '--'}</div>
+                        <div class="sensor-unit">${sensorUnits[type]}</div>
+                    `;
+                    grid.appendChild(div);
+                });
+            }
+        }
+        
+        async function refreshAlerts() {
+            const data = await fetchData('/api/alerts/latest?count=20');
+            if (data) {
+                alerts = data;
+                renderAlerts();
+            }
+        }
+        
+        function renderAlerts() {
+            const list = document.getElementById('alert-list');
+            if (alerts.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        <p>暂无预警信息</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = alerts.map(alert => {
+                const severity = alert.alertLevel?.toLowerCase() || 'low';
+                const time = alert.timestamp ? new Date(alert.timestamp).toLocaleString('zh-CN') : '';
+                return `
+                    <div class="alert-item ${severity}">
+                        <div class="alert-header">
+                            <span class="alert-title">${alert.title || '未知预警'}</span>
+                            <span class="severity-badge severity-${severity}">${getSeverityName(alert.alertLevel)}</span>
+                        </div>
+                        <div class="alert-time">${time}</div>
+                        <div class="alert-message">${alert.message || ''}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getSeverityName(level) {
+            const names = {
+                'CRITICAL': '紧急',
+                'HIGH': '高',
+                'MEDIUM': '中',
+                'LOW': '低'
+            };
+            return names[level] || level;
+        }
+        
+        async function refreshDetections() {
+            const data = await fetchData('/api/detections/latest?count=20');
+            if (data) {
+                detections = data;
+                renderDetections();
+            }
+        }
+        
+        function renderDetections() {
+            const list = document.getElementById('detection-list');
+            if (detections.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                        </svg>
+                        <p>暂无检测记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = detections.map(d => {
+                const time = d.timestamp ? new Date(d.timestamp).toLocaleString('zh-CN') : '';
+                const severity = d.severityLevel?.toLowerCase() || 'low';
+                return `
+                    <div class="detection-item">
+                        <div class="alert-header">
+                            <span class="alert-title">${d.pestName || d.pestType || '未知病虫害'}</span>
+                            <span class="severity-badge severity-${severity}">${getSeverityName(d.severityLevel)}</span>
+                        </div>
+                        <div class="alert-time">${time}</div>
+                        <div class="alert-message">
+                            置信度: ${((d.confidence || 0) * 100).toFixed(1)}%<br>
+                            ${d.description || ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        async function runDetection() {
+            showNotification('正在进行AI病虫害检测...', 'info');
+            const result = await postData('/api/detections/detect');
+            if (result) {
+                showNotification(`检测完成，发现 ${result.length} 个目标`, result.length > 0 ? 'warning' : 'success');
+                refreshDetections();
+                loadDashboard();
+            } else {
+                showNotification('检测失败', 'warning');
+            }
+        }
+        
+        async function refreshDevices() {
+            const data = await fetchData('/api/devices/latest?count=20');
+            if (data) {
+                devices = data;
+                renderDevices();
+            }
+        }
+        
+        function renderDevices() {
+            const list = document.getElementById('device-list');
+            if (devices.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                        </svg>
+                        <p>暂无设备控制记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = devices.map(d => {
+                const time = d.timestamp ? new Date(d.timestamp).toLocaleString('zh-CN') : '';
+                const statusClass = getStatusClass(d.status);
+                const deviceName = d.deviceName || (d.deviceType === 'IRRIGATION' ? '灌溉系统' : '喷药系统');
+                return `
+                    <div class="device-item">
+                        <div class="alert-header">
+                            <span class="alert-title">${deviceName}</span>
+                            <span class="device-status ${statusClass}">${getStatusName(d.status)}</span>
+                        </div>
+                        <div class="alert-time">${time}</div>
+                        <div class="alert-message">
+                            操作: ${d.action === 'START' ? '启动' : '停止'}<br>
+                            时长: ${d.duration || 0}秒
+                            ${d.dosage ? `<br>剂量: ${d.dosage}L` : ''}
+                            ${d.reason ? `<br>原因: ${d.reason}` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getStatusClass(status) {
+            const classes = {
+                'RUNNING': 'status-running',
+                'EXECUTING': 'status-running',
+                'COMPLETED': 'status-completed',
+                'PENDING': 'status-pending',
+                'FAILED': 'status-failed'
+            };
+            return classes[status] || 'status-pending';
+        }
+        
+        function getStatusName(status) {
+            const names = {
+                'RUNNING': '运行中',
+                'EXECUTING': '执行中',
+                'COMPLETED': '已完成',
+                'PENDING': '待执行',
+                'FAILED': '失败',
+                'SENT': '已发送',
+                'ACKNOWLEDGED': '已确认'
+            };
+            return names[status] || status;
+        }
+        
+        async function startIrrigation() {
+            const duration = document.getElementById('irrigation-duration').value;
+            showNotification('正在启动灌溉系统...', 'info');
+            const result = await postData(`/api/devices/irrigation/start?duration=${duration}&reason=手动操作`);
+            if (result) {
+                showNotification('灌溉系统已启动', 'success');
+                refreshDevices();
+                loadDashboard();
+            } else {
+                showNotification('启动失败', 'warning');
+            }
+        }
+        
+        async function startSprayer() {
+            const duration = document.getElementById('sprayer-duration').value;
+            const dosage = document.getElementById('sprayer-dosage').value;
+            showNotification('正在启动喷药系统...', 'info');
+            const result = await postData(`/api/devices/sprayer/start?duration=${duration}&dosage=${dosage}&reason=手动操作`);
+            if (result) {
+                showNotification('喷药系统已启动', 'success');
+                refreshDevices();
+                loadDashboard();
+            } else {
+                showNotification('启动失败', 'warning');
+            }
+        }
+        
+        function showNotification(message, type = 'info') {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 5000);
+        }
+        
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/monitor`;
+            
+            console.log('连接WebSocket:', wsUrl);
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = () => {
+                console.log('WebSocket已连接');
+                updateWsStatus(true);
+                document.getElementById('rt-indicator').style.display = 'block';
+            };
+            
+            ws.onclose = () => {
+                console.log('WebSocket已关闭');
+                updateWsStatus(false);
+                document.getElementById('rt-indicator').style.display = 'none';
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            ws.onerror = (e) => {
+                console.error('WebSocket错误:', e);
+                updateWsStatus(false);
+            };
+            
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                } catch (e) {
+                    console.error('解析WebSocket消息失败:', e);
+                }
+            };
+        }
+        
+        function updateWsStatus(connected) {
+            const el = document.getElementById('ws-status');
+            const dot = el.querySelector('.status-dot');
+            const text = el.querySelector('span:last-child');
+            
+            if (connected) {
+                dot.style.background = '#00ff88';
+                text.textContent = 'WebSocket 已连接';
+            } else {
+                dot.style.background = '#ff5858';
+                text.textContent = 'WebSocket 未连接';
+            }
+        }
+        
+        function handleWebSocketMessage(data) {
+            console.log('收到WebSocket消息:', data.type);
+            
+            switch (data.type) {
+                case 'ALERT':
+                    if (data.data) {
+                        alerts.unshift(data.data);
+                        if (alerts.length > 50) alerts.pop();
+                        renderAlerts();
+                        showNotification(`新预警: ${data.data.title || '未知'}`, 'warning');
+                    }
+                    loadDashboard();
+                    break;
+                    
+                case 'PEST_DETECTION':
+                    if (data.data && data.data.length > 0) {
+                        detections = [...data.data, ...detections];
+                        if (detections.length > 50) detections = detections.slice(0, 50);
+                        renderDetections();
+                        showNotification(`检测到 ${data.data.length} 个病虫害目标`, 'warning');
+                    }
+                    loadDashboard();
+                    break;
+                    
+                case 'IMAGE_CAPTURE':
+                    loadDashboard();
+                    break;
+                    
+                case 'DEVICE_CONTROL':
+                    if (data.data) {
+                        devices.unshift(data.data);
+                        if (devices.length > 50) devices.pop();
+                        renderDevices();
+                    }
+                    loadDashboard();
+                    break;
+                    
+                case 'WELCOME':
+                case 'HEARTBEAT':
+                case 'PONG':
+                    break;
+                    
+                default:
+                    console.log('未知消息类型:', data.type);
+            }
+        }
+        
+        async function init() {
+            await loadDashboard();
+            await refreshSensors();
+            await refreshAlerts();
+            await refreshDetections();
+            await refreshDevices();
+            
+            connectWebSocket();
+            
+            setInterval(async () => {
+                await refreshSensors();
+            }, 10000);
+            
+            setInterval(async () => {
+                await loadDashboard();
+            }, 60000);
+        }
+        
+        init();
+    </script>
+</body>
+</html>
